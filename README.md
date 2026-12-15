@@ -89,6 +89,14 @@ proxied client traffic. Nothing else is opened.
 The capabilities.tf placeholder lists one example entry per type; `tests/load_balancers.tftest.hcl`
 plans against it.
 
+### TLS (`enable_strict_tls`)
+
+`false` (default) attaches no SSL policy, so Google Cloud's default policy applies. It allows TLS 1.0 and 1.1.
+
+When `true`, each `http` load balancer gets a `google_compute_ssl_policy` with a TLS 1.2 minimum, the
+`RESTRICTED` cipher profile, and post-quantum key exchange set to `ENABLED`. Clients that only support
+TLS 1.0 or 1.1 can no longer connect. `tcp` load balancers do not terminate TLS and are unaffected.
+
 ### Manual verification
 
 ```bash

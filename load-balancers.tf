@@ -228,12 +228,23 @@ resource "google_compute_url_map" "http" {
   default_service = google_compute_backend_service.http[each.key].id
 }
 
+# Without a policy, Google's default allows TLS 1.0 and 1.1.
+resource "google_compute_ssl_policy" "http" {
+  for_each = var.enable_strict_tls ? local.lb_http : {}
+
+  name                      = each.value.name
+  min_tls_version           = "TLS_1_2"
+  profile                   = "RESTRICTED"
+  post_quantum_key_exchange = "ENABLED"
+}
+
 resource "google_compute_target_https_proxy" "http" {
   for_each = local.lb_http
 
   name            = each.value.name
   url_map         = google_compute_url_map.http[each.key].id
   certificate_map = "//certificatemanager.googleapis.com/${each.value.certificate_map_id}"
+  ssl_policy      = var.enable_strict_tls ? google_compute_ssl_policy.http[each.key].id : null
 }
 
 resource "google_compute_global_forwarding_rule" "http" {

@@ -197,6 +197,33 @@ run "mixed_load_balancers" {
   }
 }
 
+run "strict_tls_is_off_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(resource.google_compute_ssl_policy.http) == 0 && resource.google_compute_target_https_proxy.http["web-ingress"].ssl_policy == null
+    error_message = "no SSL policy may be created or attached unless enable_strict_tls is set"
+  }
+}
+
+run "strict_tls" {
+  command = plan
+
+  variables {
+    enable_strict_tls = true
+  }
+
+  assert {
+    condition     = keys(resource.google_compute_ssl_policy.http) == ["web-ingress"]
+    error_message = "each http entry must get an SSL policy, and tcp entries must not"
+  }
+
+  assert {
+    condition     = resource.google_compute_ssl_policy.http["web-ingress"].min_tls_version == "TLS_1_2" && resource.google_compute_ssl_policy.http["web-ingress"].profile == "RESTRICTED" && resource.google_compute_ssl_policy.http["web-ingress"].post_quantum_key_exchange == "ENABLED"
+    error_message = "the SSL policy must require TLS 1.2 with restricted ciphers and enable post-quantum key exchange"
+  }
+}
+
 run "auto_healing" {
   command = plan
 
