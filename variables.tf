@@ -71,3 +71,14 @@ EOF
     error_message = "liveness_port must be 0 (off) or between 1 and 65535."
   }
 }
+
+variable "enable_strict_tls" {
+  type        = bool
+  default     = false
+  description = <<EOF
+Enable this to require TLS 1.2 or later with modern ciphers on HTTPS load balancers attached to this server.
+This also explicitly enables post-quantum key exchange for clients that support it.
+Clients that only support TLS 1.0 or 1.1 can no longer connect once enabled.
+By default, no SSL policy is attached and Google Cloud's default policy applies.
+EOF
+}
